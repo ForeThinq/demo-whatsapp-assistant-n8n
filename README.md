@@ -9,6 +9,16 @@
 
 Built by [Forethinq Labs](https://github.com/ForeThinq). The demo business is a fictional salon (**Glow & Co, Bandra West**); the same build fits clinics, real-estate offices, dealerships, hotels, and home services.
 
+## What this is
+
+This project is a working demo of a **WhatsApp assistant for a small business**, built as an importable n8n workflow. The problem it solves: customers message a business on WhatsApp while the owner is busy or closed, get no reply for hours, and book somewhere else. This assistant answers instantly, but only from the business's own price list and policies. It takes bookings, writes every conversation into a Google Sheet, and the moment a question is outside what it knows, or a customer is unhappy, it steps aside and alerts the owner instead of guessing.
+
+<!-- SCREENSHOTS — embeds ready, uncomment when the files land in assets/ after the live run; nothing here is faked
+![Workflow canvas](assets/workflow-canvas.png)
+![WhatsApp chat with the assistant](assets/whatsapp-chat.png)
+![Conversations log sheet](assets/conversations-sheet.png)
+-->
+
 **Status:** workflow (19 nodes) plus a separate error-handler workflow, knowledge base, and a 7-message test script. Code logic and live model behaviour are tested (see the tested-on line below), and on 10 Nov 2026 the shipped JSON imported into n8n and **ran in n8n with stubbed nodes** — the WhatsApp, Google Sheets, and Gmail nodes were stubbed, so the live run (wire the free Meta test number, send the script from a phone) is still pending, and this page will carry those results when it happens.
 
 **Tested on:** 9 Nov 2026. Logic tests: 23/23 passed (Node, running the workflow's own Code-node JS — validation, injection containment, non-text fallback, error markers). Live model tests: the 6 text cases from `sample-conversations.md` run against `gemini-3.1-flash-lite` (fallback order `gemini-3.5-flash-lite`, then `gemma-4-31b-it`; the primary model never errored, so the fallbacks were listed on the key but not called). All 6 behaved as expected — including the two traps: keratin escalated with no invented price, the complaint handed off. One real miss was found and fixed during testing: the model confirmed a booking for "tomorrow" that fell on a closed Tuesday, because the prompt carried no current date; the prompt now injects today's date and the re-run refused the closed day and offered the next open one. Full record: [`TEST-RESULTS.md`](TEST-RESULTS.md). The non-text case (script #7) is unit-tested only as a live case — it has since run inside n8n with stubbed nodes (below). **n8n stub run, 10 Nov 2026** (n8n 2.46.6): both shipped workflow files import exactly as shipped, and the main workflow ran end to end in n8n with the WhatsApp, Sheets, and Gmail nodes stubbed — 4 cases, all passed: a price question answered and logged `Answered`; a keratin handoff logged `Handed Off` with the owner-alert path firing; an image message took the non-text fallback and logged `Non-text Fallback`; and with the shipped Gemini node left in place on its placeholder key, the real Google API returned 400 and the conversation logged `Handed Off` via the AI-failure path with the owner alert firing. Still untested: the live run with real WhatsApp/Sheets/Gmail — that needs a Meta test number and real Google credentials.
@@ -19,15 +29,6 @@ Built by [Forethinq Labs](https://github.com/ForeThinq). The demo business is a 
 - **Tested with stubbed nodes:** it **ran in n8n with stubbed nodes** (n8n 2.46.6, 10 Nov 2026) — the WhatsApp trigger was replaced by a manual trigger with seeded WhatsApp webhook payloads, every WhatsApp, Google Sheets, and Gmail node was a Code passthrough stub, and the Gemini node returned canned responses on the happy paths. Four cases ran end to end with no execution error: price question (`Answered`), keratin handoff (`Handed Off`, owner alert fired), non-text image message (`Non-text Fallback`), and AI failure (that case kept the shipped Gemini node, whose placeholder key drew a real 400 from Google, and landed on the handoff path). Separately, 23 unit tests in Node run the workflow's Code-node logic with mocked n8n helpers, covering validation, injection containment, the non-text fallback (test script #7), and error markers.
 - **Still needs a live test:** **live Google/WhatsApp still pending** — run it end to end with a Meta WhatsApp test number and real Google credentials: WhatsApp trigger webhook and all WhatsApp sends, Sheets conversation log writes, Gmail owner alerts, the error workflow firing live, a real non-text message from a phone, and the fallback models (`gemini-3.5-flash-lite`, `gemma-4-31b-it`) if the primary model ever errors.
 
-## What this is
-
-This project is a working demo of a **WhatsApp assistant for a small business**, built as an importable n8n workflow. The problem it solves: customers message a business on WhatsApp while the owner is busy or closed, get no reply for hours, and book somewhere else. This assistant answers instantly, but only from the business's own price list and policies. It takes bookings, writes every conversation into a Google Sheet, and the moment a question is outside what it knows, or a customer is unhappy, it steps aside and alerts the owner instead of guessing.
-
-<!-- SCREENSHOTS — embeds ready, uncomment when the files land in assets/ after the live run; nothing here is faked
-![Workflow canvas](assets/workflow-canvas.png)
-![WhatsApp chat with the assistant](assets/whatsapp-chat.png)
-![Conversations log sheet](assets/conversations-sheet.png)
--->
 
 ## What it does
 
