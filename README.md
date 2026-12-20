@@ -14,9 +14,9 @@ Built by [Forethinq Labs](https://github.com/ForeThinq). The demo business is a 
 This project is a working demo of a **WhatsApp assistant for a small business**, built as an importable n8n workflow. The problem it solves: customers message a business on WhatsApp while the owner is busy or closed, get no reply for hours, and book somewhere else. This assistant answers instantly, but only from the business's own price list and policies. It takes bookings, writes every conversation into a Google Sheet, and the moment a question is outside what it knows, or a customer is unhappy, it steps aside and alerts the owner instead of guessing.
 
 <!-- SCREENSHOTS — embeds ready, uncomment when the files land in assets/ after the live run; nothing here is faked
-![Workflow canvas](assets/workflow-canvas.png)
-![WhatsApp chat with the assistant](assets/whatsapp-chat.png)
-![Conversations log sheet](assets/conversations-sheet.png)
+<!-- pending capture: assets/workflow-canvas.png -->
+<!-- pending capture: assets/whatsapp-chat.png -->
+<!-- pending capture: assets/conversations-sheet.png -->
 -->
 
 **Status:** workflow (19 nodes) plus a separate error-handler workflow, knowledge base, and a 7-message test script. Code logic and live model behaviour are tested (see the tested-on line below), and on 10 Nov 2026 the shipped JSON imported into n8n and **ran in n8n with stubbed nodes** — the WhatsApp, Google Sheets, and Gmail nodes were stubbed, so the live run (wire the free Meta test number, send the script from a phone) is still pending, and this page will carry those results when it happens.
